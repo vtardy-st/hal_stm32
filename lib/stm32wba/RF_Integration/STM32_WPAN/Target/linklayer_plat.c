@@ -44,6 +44,9 @@
 #include "stm32_lpm_if.h"
 #endif /* (CFG_LPM_LEVEL != 0) */
 #endif /* __ZEPHYR__ */
+#ifdef __ZEPHYR__
+#include <zephyr/devicetree.h>
+#endif /* __ZEPHYR__ */
 
 /* USER CODE BEGIN Includes */
 
@@ -96,10 +99,13 @@ void LINKLAYER_PLAT_ClockInit(void)
   }
 #else
   LINKLAYER_PLAT_EnableBackupDomainAccess();
-
+#if DT_NODE_HAS_STATUS(DT_NODELABEL(clk_lse), okay)
   /* Select LSE as Sleep CLK */
   __HAL_RCC_RADIOSLPTIM_CONFIG(RCC_RADIOSTCLKSOURCE_LSE);
-
+#elif DT_NODE_HAS_STATUS(DT_NODELABEL(clk_lsi2), okay)
+  /* Select LSI2 as Sleep CLK */
+  __HAL_RCC_RADIOSLPTIM_CONFIG(RCC_RADIOSTCLKSOURCE_LSI);
+#endif
   LINKLAYER_PLAT_DisableBackupDomainAccess();
 #endif /* __ZEPHYR__ */
 
